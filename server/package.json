@@ -1,0 +1,8 @@
+{
+  "name": "bet777-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bet777 Express backend (placeholder)",
+  "main": "index.js",
+  "scripts": {}
+}
