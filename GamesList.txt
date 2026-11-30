@@ -1,0 +1,45 @@
+1. blackjack +=====
+2. Mines+=====
+3. Plinko
+4. Crash +=====
+5. Crossy Road +====
+6. Dice
+7. Roulette
+8. Angry Birds +====
+9. Case Opening
+10. Packdraw 
+
+1. Gates of Olympus
+2. Sugar Rush
+3. Sweet Bonanza
+4. Fruit Party
+5. anything else
+
+Database Tickets (for now):
+    RBAC (Role Based Authentication Control)
+    Account creation 
+    User Id's
+    Account Balance
+    Player History
+    Transactions history (withdrawals, deposits)
+    Game Odds
+    Game Results
+    Authentication
+
+Backend Tickets
+    Game Functionality
+    Authentication
+    Hosting Details
+    Middleware
+    Buttons
+
+Frontend Tickets
+    Graphics
+    Sound
+    Framework
+    Buttons
+    Search
+    Favorites
+    Home
+    Slot Games
+    Table Games
