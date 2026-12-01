@@ -7,8 +7,74 @@
  */
 
 const express = require('express');
+const bcrypt = require('bcryptjs');
+const User = require('../models/User');
+const { requireAuth, signToken } = require('../middleware/auth');
+
 const router = express.Router();
 
-// TODO: register, login, logout, me handlers
+router.post('/register', async (req, res, next) => {
+  try {
+    const username = String(req.body.username || '').trim();
+    const password = String(req.body.password || '');
+
+    if (username.length < 3 || username.length > 24) {
+      return res.status(400).json({ error: 'Username must be 3-24 characters' });
+    }
+    if (password.length < 6) {
+      return res.status(400).json({ error: 'Password must be at least 6 characters' });
+    }
+
+    const existing = await User.findOne({ username });
+    if (existing) {
+      return res.status(409).json({ error: 'Username already taken' });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+    const starting = Number(process.env.STARTING_BALANCE || 10000);
+
+    const user = await User.create({
+      username,
+      passwordHash,
+      balance: starting,
+    });
+
+    const token = signToken(user._id.toString());
+    res.status(201).json({ token, user: user.toSafeJSON() });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/login', async (req, res, next) => {
+  try {
+    const username = String(req.body.username || '').trim();
+    const password = String(req.body.password || '');
+
+    const user = await User.findOne({ username });
+    if (!user) {
+      return res.status(401).json({ error: 'Invalid username or password' });
+    }
+
+    const ok = await bcrypt.compare(password, user.passwordHash);
+    if (!ok) {
+      return res.status(401).json({ error: 'Invalid username or password' });
+    }
+
+    const token = signToken(user._id.toString());
+    res.json({ token, user: user.toSafeJSON() });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/logout', requireAuth, (req, res) => {
+  // JWT is stateless; client discards the token.
+  res.json({ ok: true });
+});
+
+router.get('/me', requireAuth, (req, res) => {
+  res.json({ user: req.user.toSafeJSON() });
+});
 
 module.exports = router;
