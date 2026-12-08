@@ -10,6 +10,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const { requireAuth, signToken } = require('../middleware/auth');
+const { createSeedMaterial, randomClientSeed } = require('../fairness/rng');
 
 const router = express.Router();
 
@@ -32,11 +33,16 @@ router.post('/register', async (req, res, next) => {
 
     const passwordHash = await bcrypt.hash(password, 10);
     const starting = Number(process.env.STARTING_BALANCE || 10000);
+    const seeds = createSeedMaterial();
 
     const user = await User.create({
       username,
       passwordHash,
       balance: starting,
+      clientSeed: randomClientSeed(),
+      serverSeed: seeds.serverSeed,
+      serverSeedHash: seeds.serverSeedHash,
+      nonce: 0,
     });
 
     const token = signToken(user._id.toString());

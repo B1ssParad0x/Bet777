@@ -5,6 +5,7 @@
 
 require('dotenv').config();
 
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const morgan = require('morgan');
@@ -15,6 +16,7 @@ const walletRoutes = require('./routes/wallet');
 const gamesRoutes = require('./routes/games');
 const betsRoutes = require('./routes/bets');
 const usersRoutes = require('./routes/users');
+const fairnessRoutes = require('./routes/fairness');
 
 const app = express();
 
@@ -26,6 +28,7 @@ app.use(
 );
 app.use(express.json());
 app.use(morgan('dev'));
+app.use('/assets', express.static(path.join(__dirname, '..', 'assets')));
 
 app.get('/api/health', (req, res) => {
   res.json({ ok: true, service: 'bet777-server' });
@@ -36,6 +39,7 @@ app.use('/api/wallet', walletRoutes);
 app.use('/api/games', gamesRoutes);
 app.use('/api/bets', betsRoutes);
 app.use('/api/users', usersRoutes);
+app.use('/api/fairness', fairnessRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ error: 'Not found' });
@@ -64,6 +68,9 @@ async function ensureGamesSeeded() {
 }
 
 async function start() {
+  if (!process.env.JWT_SECRET) {
+    throw new Error('JWT_SECRET is not set');
+  }
   await connectDB();
   await ensureGamesSeeded();
   app.listen(PORT, () => {

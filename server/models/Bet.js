@@ -49,6 +49,24 @@ const betSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.Mixed,
       default: {},
     },
+    initialAmount: {
+      type: Number,
+      default: 0,
+    },
+    fairness: {
+      algorithm: { type: String, default: '' },
+      serverSeedHash: { type: String, default: '' },
+      clientSeed: { type: String, default: '' },
+      nonce: { type: Number, default: 0 },
+    },
+    params: {
+      type: mongoose.Schema.Types.Mixed,
+      default: {},
+    },
+    actions: {
+      type: [mongoose.Schema.Types.Mixed],
+      default: [],
+    },
   },
   { timestamps: { createdAt: true, updatedAt: false } }
 );

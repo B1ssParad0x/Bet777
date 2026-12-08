@@ -1,4 +1,4 @@
-const { randomInt, roundMoney } = require('./helpers');
+const { roundMoney, requireRng } = require('./helpers');
 
 const CARDS = [
   { rarity: 'common', weight: 55, multiplier: 0.4 },
@@ -8,9 +8,9 @@ const CARDS = [
   { rarity: 'legendary', weight: 2, multiplier: 20 },
 ];
 
-function pickCard() {
+function pickCard(rng) {
   const total = CARDS.reduce((s, c) => s + c.weight, 0);
-  let roll = randomInt(1, total);
+  let roll = rng.nextInt(total) + 1;
   for (const card of CARDS) {
     roll -= card.weight;
     if (roll <= 0) return card;
@@ -18,8 +18,9 @@ function pickCard() {
   return CARDS[0];
 }
 
-function start(amount) {
-  const pulls = [pickCard(), pickCard(), pickCard()];
+function start(amount, options = {}) {
+  const rng = requireRng(options);
+  const pulls = [pickCard(rng), pickCard(rng), pickCard(rng)];
   const multiplier = roundMoney(pulls.reduce((s, c) => s + c.multiplier, 0) / pulls.length);
   const payout = roundMoney(amount * multiplier);
 

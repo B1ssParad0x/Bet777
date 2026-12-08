@@ -11,7 +11,7 @@ const packs = require('./packs');
 const blackjack = require('./blackjack');
 const mines = require('./mines');
 const crash = require('./crash');
-const roadHopper = require('./roadHopper');
+const crossyRoad = require('./crossyRoad');
 
 const engines = {
   dice,
@@ -20,27 +20,28 @@ const engines = {
   blackjack,
   mines,
   crash,
-  'road-hopper': roadHopper,
+  'road-hopper': crossyRoad,
+  'crossy-road': crossyRoad,
   'case-opening': cases,
   packdraw: packs,
   'lucky-777': {
-    start: (amount, options) => slots.start(amount, options, 'lucky-777'),
+    start: (amount, options, gameId) => slots.start(amount, options, gameId || 'lucky-777'),
     action: slots.action,
   },
   'fruit-frenzy': {
-    start: (amount, options) => slots.start(amount, options, 'fruit-frenzy'),
+    start: (amount, options, gameId) => slots.start(amount, options, gameId || 'fruit-frenzy'),
     action: slots.action,
   },
   'candy-cluster': {
-    start: (amount, options) => slots.start(amount, options, 'candy-cluster'),
+    start: (amount, options, gameId) => slots.start(amount, options, gameId || 'candy-cluster'),
     action: slots.action,
   },
   'dessert-drop': {
-    start: (amount, options) => slots.start(amount, options, 'dessert-drop'),
+    start: (amount, options, gameId) => slots.start(amount, options, gameId || 'dessert-drop'),
     action: slots.action,
   },
   'thunder-summit': {
-    start: (amount, options) => slots.start(amount, options, 'thunder-summit'),
+    start: (amount, options, gameId) => slots.start(amount, options, gameId || 'thunder-summit'),
     action: slots.action,
   },
 };

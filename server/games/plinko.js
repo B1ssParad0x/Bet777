@@ -1,4 +1,4 @@
-const { randomInt, roundMoney } = require('./helpers');
+const { roundMoney, requireRng } = require('./helpers');
 
 const MULTIPLIERS = {
   low: {
@@ -19,6 +19,7 @@ const MULTIPLIERS = {
 };
 
 function start(amount, options = {}) {
+  const rng = requireRng(options);
   const rows = Number(options.rows ?? 12);
   const risk = options.risk || 'medium';
 
@@ -36,7 +37,7 @@ function start(amount, options = {}) {
   const path = [];
   let slot = 0;
   for (let i = 0; i < rows; i += 1) {
-    const right = Math.random() < 0.5;
+    const right = rng.nextFloat() < 0.5;
     path.push(right ? 'R' : 'L');
     if (right) slot += 1;
   }

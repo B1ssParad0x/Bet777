@@ -1,4 +1,4 @@
-const { shuffle, roundMoney } = require('./helpers');
+const { shuffle, roundMoney, requireRng } = require('./helpers');
 
 const GRID_SIZE = 25;
 
@@ -33,7 +33,7 @@ function start(amount, options = {}) {
     throw err;
   }
 
-  const positions = shuffle([...Array(GRID_SIZE).keys()]).slice(0, mines);
+  const positions = shuffle([...Array(GRID_SIZE).keys()], requireRng(options)).slice(0, mines);
   const secret = {
     mines,
     minePositions: positions,

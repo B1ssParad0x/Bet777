@@ -1,21 +1,17 @@
 /**
- * Shared RNG / card helpers for server-side game results
+ * Shared card helpers. Every random draw goes through the provably fair RNG.
  */
 
-function randomInt(min, maxInclusive) {
-  return Math.floor(Math.random() * (maxInclusive - min + 1)) + min;
-}
-
-function shuffle(array) {
+function shuffle(array, rng) {
   const a = [...array];
   for (let i = a.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = rng.nextInt(i + 1);
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
 }
 
-function buildDeck() {
+function buildDeck(rng) {
   const suits = ['h', 'd', 'c', 's'];
   const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
   const deck = [];
@@ -24,7 +20,7 @@ function buildDeck() {
       deck.push({ rank, suit, code: `${rank}${suit}` });
     }
   }
-  return shuffle(deck);
+  return shuffle(deck, rng);
 }
 
 function cardValue(card) {
@@ -47,10 +43,19 @@ function roundMoney(n) {
   return Math.round(n * 100) / 100;
 }
 
+function requireRng(options) {
+  if (!options || !options.rng) {
+    const err = new Error('Provably fair RNG is required');
+    err.status = 500;
+    throw err;
+  }
+  return options.rng;
+}
+
 module.exports = {
-  randomInt,
   shuffle,
   buildDeck,
   handTotal,
   roundMoney,
+  requireRng,
 };

@@ -1,4 +1,4 @@
-const { randomInt, roundMoney } = require('./helpers');
+const { roundMoney, requireRng } = require('./helpers');
 
 const PRIZES = [
   { id: 'coins', rarity: 'common', weight: 50, multiplier: 0.5 },
@@ -8,9 +8,9 @@ const PRIZES = [
   { id: 'legendary_chest', rarity: 'legendary', weight: 2, multiplier: 25 },
 ];
 
-function pickPrize() {
+function pickPrize(rng) {
   const total = PRIZES.reduce((s, p) => s + p.weight, 0);
-  let roll = randomInt(1, total);
+  let roll = rng.nextInt(total) + 1;
   for (const prize of PRIZES) {
     roll -= prize.weight;
     if (roll <= 0) return prize;
@@ -18,8 +18,8 @@ function pickPrize() {
   return PRIZES[0];
 }
 
-function start(amount) {
-  const prize = pickPrize();
+function start(amount, options = {}) {
+  const prize = pickPrize(requireRng(options));
   const multiplier = prize.multiplier;
   const payout = roundMoney(amount * multiplier);
 

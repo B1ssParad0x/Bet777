@@ -1,4 +1,4 @@
-const { randomInt, roundMoney } = require('./helpers');
+const { roundMoney, requireRng } = require('./helpers');
 
 /**
  * Instant dice: win if roll is over/under target.
@@ -6,6 +6,7 @@ const { randomInt, roundMoney } = require('./helpers');
  */
 
 function start(amount, options = {}) {
+  const rng = requireRng(options);
   const target = Number(options.target ?? 50);
   const condition = options.condition === 'under' ? 'under' : 'over';
 
@@ -15,7 +16,7 @@ function start(amount, options = {}) {
     throw err;
   }
 
-  const roll = randomInt(0, 10000) / 100; // 0.00 - 100.00
+  const roll = rng.nextInt(10001) / 100; // 0.00 - 100.00
   const win =
     condition === 'over' ? roll > target : roll < target;
 

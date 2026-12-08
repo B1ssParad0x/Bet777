@@ -49,9 +49,13 @@ router.get('/sessions/:sessionId', requireAuth, async (req, res, next) => {
       status: session.status,
       state: session.state,
       amount: session.amount,
+      initialAmount: session.initialAmount,
       multiplier: session.multiplier,
       payout: session.payout,
       won: session.won,
+      fairness: session.fairness,
+      params: session.params,
+      actions: session.actions,
     });
   } catch (err) {
     next(err);

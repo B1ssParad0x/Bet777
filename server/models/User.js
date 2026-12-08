@@ -38,6 +38,31 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    clientSeed: {
+      type: String,
+      default: '',
+    },
+    serverSeed: {
+      type: String,
+      default: '',
+      select: false,
+    },
+    serverSeedHash: {
+      type: String,
+      default: '',
+    },
+    nonce: {
+      type: Number,
+      default: 0,
+    },
+    previousServerSeed: {
+      type: String,
+      default: '',
+    },
+    previousServerSeedHash: {
+      type: String,
+      default: '',
+    },
   },
   { timestamps: { createdAt: true, updatedAt: true } }
 );
@@ -50,6 +75,11 @@ userSchema.methods.toSafeJSON = function toSafeJSON() {
     lastClaimAt: this.lastClaimAt,
     avatar: this.avatar,
     favoriteGame: this.favoriteGame,
+    clientSeed: this.clientSeed,
+    serverSeedHash: this.serverSeedHash,
+    nonce: this.nonce,
+    previousServerSeed: this.previousServerSeed,
+    previousServerSeedHash: this.previousServerSeedHash,
     createdAt: this.createdAt,
   };
 };

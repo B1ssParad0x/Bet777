@@ -1,4 +1,4 @@
-const { randomInt, roundMoney } = require('./helpers');
+const { roundMoney, requireRng } = require('./helpers');
 
 const THEMES = {
   'lucky-777': ['cherry', 'lemon', 'bell', 'bar', 'seven', 'king', 'ace', 'scatter'],
@@ -15,12 +15,12 @@ function payTable(symbol) {
   return 3;
 }
 
-function spinReels(symbols) {
+function spinReels(symbols, rng) {
   const grid = [];
   for (let row = 0; row < 3; row += 1) {
     const line = [];
     for (let col = 0; col < 5; col += 1) {
-      line.push(symbols[randomInt(0, symbols.length - 1)]);
+      line.push(symbols[rng.nextInt(symbols.length)]);
     }
     grid.push(line);
   }
@@ -58,8 +58,9 @@ function evaluate(grid, amount) {
 }
 
 function start(amount, options = {}, gameId = 'lucky-777') {
+  const rng = requireRng(options);
   const symbols = THEMES[gameId] || THEMES['lucky-777'];
-  const grid = spinReels(symbols);
+  const grid = spinReels(symbols, rng);
   const { multiplier, payout, wins } = evaluate(grid, amount);
 
   return {

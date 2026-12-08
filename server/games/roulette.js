@@ -1,4 +1,4 @@
-const { randomInt, roundMoney } = require('./helpers');
+const { roundMoney, requireRng } = require('./helpers');
 
 const RED = new Set([
   1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36,
@@ -31,6 +31,7 @@ function payoutFor(betType, value, result) {
 }
 
 function start(amount, options = {}) {
+  const rng = requireRng(options);
   const betType = options.betType || 'color';
   const value = options.value ?? 'red';
 
@@ -40,7 +41,7 @@ function start(amount, options = {}) {
     throw err;
   }
 
-  const result = randomInt(0, 36);
+  const result = rng.nextInt(37);
   const multiplier = payoutFor(betType, value, result);
   const payout = multiplier > 0 ? roundMoney(amount * multiplier) : 0;
 

@@ -1,4 +1,4 @@
-const { buildDeck, handTotal, roundMoney } = require('./helpers');
+const { buildDeck, handTotal, roundMoney, requireRng } = require('./helpers');
 
 function publicState(secret, status) {
   return {
@@ -56,8 +56,8 @@ function dealerPlay(secret) {
   secret.dealerVisible = true;
 }
 
-function start(amount) {
-  const deck = buildDeck();
+function start(amount, options = {}) {
+  const deck = buildDeck(requireRng(options));
   const player = [deck.pop(), deck.pop()];
   const dealer = [deck.pop(), deck.pop()];
   const secret = {

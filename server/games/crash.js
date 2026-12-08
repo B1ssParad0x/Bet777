@@ -1,12 +1,12 @@
-const { roundMoney } = require('./helpers');
+const { roundMoney, requireRng } = require('./helpers');
 
 /**
  * Crash point via house-edged exponential distribution.
- * Instant bust chance ~3%.
+ * h is the first AES-256 draw. Instant bust chance is built into the formula.
  */
-function generateCrashPoint() {
+function generateCrashPoint(rng) {
   const e = 2 ** 32;
-  const h = Math.floor(Math.random() * e);
+  const h = rng.nextU32();
   const point = Math.floor((100 * e - h) / (e - h)) / 100;
   return Math.max(1, point);
 }
@@ -20,8 +20,8 @@ function publicState(secret, status, cashedAt = null) {
   };
 }
 
-function start() {
-  const crashPoint = generateCrashPoint();
+function start(amount, options = {}) {
+  const crashPoint = generateCrashPoint(requireRng(options));
   return {
     status: 'active',
     secret: { crashPoint },

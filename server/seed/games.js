@@ -52,7 +52,7 @@ const GAMES = [
     description: 'Hop across lanes and cash out before getting hit.',
     minBet: 1,
     maxBet: 5000,
-    thumbnail: '/assets/road-hopper/chicken_hit.svg',
+    thumbnail: '/assets/Crossy_Road/chicken_hit.svg',
   },
   {
     gameId: 'dice',

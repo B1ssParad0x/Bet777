@@ -1,4 +1,4 @@
-const { roundMoney } = require('./helpers');
+const { roundMoney, requireRng } = require('./helpers');
 
 /** Multiplier ladder per successful hop */
 const LADDER = [1.1, 1.25, 1.45, 1.7, 2.1, 2.6, 3.3, 4.2, 5.5, 7.5];
@@ -18,7 +18,8 @@ function publicState(secret, status, hit = false) {
   };
 }
 
-function start() {
+function start(amount, options = {}) {
+  requireRng(options);
   const secret = { step: 0 };
   return {
     status: 'active',
@@ -66,7 +67,7 @@ function action(session, payload = {}) {
       throw err;
     }
 
-    if (Math.random() < hitChance(secret.step)) {
+    if (session.rng.nextFloat() < hitChance(secret.step)) {
       return {
         status: 'completed',
         secret,
