@@ -29,6 +29,7 @@ app.use(
 app.use(express.json());
 app.use(morgan('dev'));
 app.use('/assets', express.static(path.join(__dirname, '..', 'assets')));
+app.use(express.static(path.join(__dirname, '..', 'client')));
 
 app.get('/api/health', (req, res) => {
   res.json({ ok: true, service: 'bet777-server' });
@@ -58,13 +59,8 @@ app.use((err, req, res, next) => {
 const PORT = process.env.PORT || 5000;
 
 async function ensureGamesSeeded() {
-  const Game = require('./models/Game');
-  const count = await Game.countDocuments();
-  if (count === 0) {
-    const { GAMES } = require('./seed/games');
-    await Game.insertMany(GAMES);
-    console.log(`Auto-seeded ${GAMES.length} games`);
-  }
+  const { seedGames } = require('./seed/games');
+  await seedGames();
 }
 
 async function start() {

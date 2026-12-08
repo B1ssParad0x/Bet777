@@ -74,6 +74,33 @@ function action(session, payload = {}) {
     };
   }
 
+  if (move === 'tick') {
+    const at = Number(payload.multiplier);
+    if (!(at >= 1)) {
+      const err = new Error('tick multiplier must be >= 1');
+      err.status = 400;
+      throw err;
+    }
+    if (at > secret.crashPoint) {
+      return {
+        status: 'completed',
+        secret,
+        state: publicState(secret, 'completed', at),
+        multiplier: 0,
+        payout: 0,
+        won: false,
+      };
+    }
+    return {
+      status: 'active',
+      secret,
+      state: { ...publicState(secret, 'active'), displayed: at },
+      multiplier: 0,
+      payout: 0,
+      won: false,
+    };
+  }
+
   if (move === 'bust') {
     // Client notifies that the displayed crash animation ended without cashout
     return {

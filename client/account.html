@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bet777 | Account</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <header id="topbar"></header>
+  <nav id="sidebar"></nav>
+
+  <main>
+    <!-- Profile header: avatar, name, balance -->
+    <div class="panel prof">
+      <div class="av big" id="av"></div>
+      <div style="flex:1;min-width:220px">
+        <h1 id="name"></h1>
+        <p style="color:var(--mute)" id="since"></p>
+        <div class="avs" id="avs"></div>
+      </div>
+      <div>
+        <small style="color:var(--mute)">Balance</small>
+        <div class="big-n" style="font-size:2.6rem;color:var(--g1)">$<span id="b2"></span></div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats" id="stats"></div>
+
+    <!-- Bet history, transactions and wallet -->
+    <div class="panel" id="rewards">
+      <div class="tabs" id="tabs">
+        <button data-t="bets" class="on">Bet history</button>
+        <button data-t="tx">Transactions</button>
+        <button data-t="wallet">Wallet</button>
+      </div>
+      <div id="pane"></div>
+    </div>
+  </main>
+
+  <script src="js/app.js"></script>
+  <script>
+    (async () => {
+    await Auth.refresh();
+    requireAuth();
+    if (!Auth.user()) return;
+    shell('');
+
+    const AVS = ['🦁', '🐯', '🦊', '🐼', '🐸', '🦄', '👑', '🎰'];
+    let tab = (location.hash.slice(1) === 'wallet' || location.hash.slice(1) === 'rewards') ? 'wallet' : 'bets';
+    const d = t => new Date(t).toLocaleString();
+    const pane_ = document.getElementById('pane');
+
+    async function head() {
+      const u = Auth.user();
+      av.textContent = u.avatar || '🦁';
+      document.getElementById('name').textContent = u.username;
+      since.textContent = 'Member since ' + new Date(u.createdAt).toLocaleDateString();
+      b2.textContent = fmt(u.balance);
+      avs.innerHTML = AVS.map(a => `<button class="${a === u.avatar ? 'on' : ''}" data-a="${a}">${a}</button>`).join('');
+      const bets = await Bets.list();
+      const w = bets.filter(b => b.won).length;
+      const cnt = {};
+      bets.forEach(b => cnt[b.game] = (cnt[b.game] || 0) + 1);
+      const fav = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
+      stats.innerHTML = [['Total bets', bets.length], ['Wins', w], ['Losses', bets.length - w], ['Win rate', bets.length ? Math.round(w / bets.length * 100) + '%' : '-'], ['Favorite game', fav ? fav[0] : '-'], ['Net profit', '$' + fmt(bets.reduce((s, b) => s + b.payout - b.amount, 0))]].map(s => `<div class="stat"><small>${s[0]}</small><div>${s[1]}</div></div>`).join('');
+    }
+
+    async function pane() {
+      if (tab === 'bets') {
+        const l = await Bets.list();
+        pane_.innerHTML = l.length ? `<table><tr><th>Game</th><th>Time</th><th>Bet</th><th>Multiplier</th><th>Payout</th></tr>${l.map(b => `<tr><td>${b.game}</td><td>${d(b.at)}</td><td>$${fmt(b.amount)}</td><td>x${b.multiplier.toFixed(2)}</td><td class="${b.won ? 'win' : 'loss'}">$${fmt(b.payout)}</td></tr>`).join('')}</table>` : '<p class="empty">No bets yet. Head to the lobby and play a game.</p>';
+      }
+
+      if (tab === 'tx') {
+        const l = await Wallet.transactions();
+        pane_.innerHTML = l.length ? `<table><tr><th>Type</th><th>Description</th><th>Time</th><th>Amount</th></tr>${l.map(t => `<tr><td>${t.type}</td><td>${t.desc}</td><td>${d(t.at)}</td><td class="${t.amount > 0 ? 'win' : 'loss'}">${t.amount > 0 ? '+' : '-'}$${fmt(Math.abs(t.amount))}</td></tr>`).join('')}</table>` : '<p class="empty">No deposits or withdrawals yet.</p>';
+      }
+
+      if (tab === 'wallet') {
+        pane_.innerHTML = `<div style="max-width:420px"><div class="field"><label for="amt">Amount (play money)</label><input id="amt" type="number" min="1" value="100"></div>
+  <div style="display:flex;gap:10px"><button class="btn" style="flex:1" id="dep">Deposit</button><button class="btn dark" style="flex:1" id="wd">Withdraw</button></div>
+  <button class="btn dark big" style="margin-top:14px" id="claim">Claim daily free coins</button><p class="msg" id="wm"></p></div>`;
+        document.getElementById('dep').onclick = () => mv(1);
+        document.getElementById('wd').onclick = () => mv(-1);
+        document.getElementById('claim').onclick = async () => {
+          const r = await Wallet.claim();
+          wm.textContent = r.error || `+$${fmt(r.claimed)} added!`;
+          if (!r.error) {
+            Snd.win();
+            await head();
+          }
+        };
+      }
+    }
+
+    async function mv(s) {
+      const a = +document.getElementById('amt').value;
+      if (!(a > 0)) {
+        wm.textContent = 'Enter an amount above 0.';
+        return;
+      }
+      const r = s > 0 ? await Wallet.deposit(a) : await Wallet.withdraw(a);
+      wm.textContent = r.error || (s > 0 ? 'Deposit complete.' : 'Withdrawal complete.');
+      if (!r.error) await head();
+    }
+
+    tabs.onclick = e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      tab = b.dataset.t;
+      document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+      pane();
+    };
+
+    avs.onclick = async e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      const r = await Auth.saveProfile({ avatar: b.dataset.a });
+      if (r.error) return;
+      location.reload();
+    };
+
+    document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x.dataset.t === tab));
+    await head();
+    await pane();
+    })();
+  </script>
+</body>
+
+</html>

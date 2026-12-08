@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bet777 | Game</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <header id="topbar"></header>
+  <nav id="sidebar"></nav>
+
+  <main>
+    <div id="loader" style="text-align:center;padding:120px 0;color:var(--mute)">Loading game…</div>
+
+    <div class="game-wrap" id="wrap" hidden>
+      <!-- Bet controls -->
+      <section class="panel controls">
+        <h2 id="gt"></h2>
+        <label for="amt">Bet amount</label>
+        <div class="betrow">
+          <input id="amt" type="number" min="0.1" step="0.1" value="1">
+          <button id="half">½</button>
+          <button id="dbl">2×</button>
+        </div>
+        <div id="opts"></div>
+        <button class="btn big" id="go">Bet</button>
+        <button class="btn dark big" id="cash" hidden>Cash out</button>
+        <p class="msg" id="msg"></p>
+      </section>
+
+      <!-- Game stage -->
+      <section class="panel stage" id="stage"></section>
+    </div>
+  </main>
+
+  <script src="js/app.js"></script>
+  <script src="js/game.js"></script>
+</body>
+
+</html>

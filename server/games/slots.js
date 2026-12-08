@@ -1,5 +1,12 @@
 const { roundMoney, requireRng } = require('./helpers');
 
+const THEME_FOR = {
+  'gates-of-olympus': 'thunder-summit',
+  'sugar-rush': 'candy-cluster',
+  'sweet-bonanza': 'dessert-drop',
+  'fruit-party': 'fruit-frenzy',
+};
+
 const THEMES = {
   'lucky-777': ['cherry', 'lemon', 'bell', 'bar', 'seven', 'king', 'ace', 'scatter'],
   'fruit-frenzy': ['cherry', 'lemon', 'orange', 'grape', 'watermelon', 'pineapple', 'wild', 'scatter'],
@@ -59,7 +66,8 @@ function evaluate(grid, amount) {
 
 function start(amount, options = {}, gameId = 'lucky-777') {
   const rng = requireRng(options);
-  const symbols = THEMES[gameId] || THEMES['lucky-777'];
+  const theme = THEME_FOR[gameId] || gameId;
+  const symbols = THEMES[theme] || THEMES['lucky-777'];
   const grid = spinReels(symbols, rng);
   const { multiplier, payout, wins } = evaluate(grid, amount);
 

@@ -22,6 +22,7 @@ const engines = {
   crash,
   'road-hopper': crossyRoad,
   'crossy-road': crossyRoad,
+  'angry-birds': crossyRoad,
   'case-opening': cases,
   packdraw: packs,
   'lucky-777': {
@@ -42,6 +43,22 @@ const engines = {
   },
   'thunder-summit': {
     start: (amount, options, gameId) => slots.start(amount, options, gameId || 'thunder-summit'),
+    action: slots.action,
+  },
+  'gates-of-olympus': {
+    start: (amount, options, gameId) => slots.start(amount, options, gameId || 'gates-of-olympus'),
+    action: slots.action,
+  },
+  'sugar-rush': {
+    start: (amount, options, gameId) => slots.start(amount, options, gameId || 'sugar-rush'),
+    action: slots.action,
+  },
+  'sweet-bonanza': {
+    start: (amount, options, gameId) => slots.start(amount, options, gameId || 'sweet-bonanza'),
+    action: slots.action,
+  },
+  'fruit-party': {
+    start: (amount, options, gameId) => slots.start(amount, options, gameId || 'fruit-party'),
     action: slots.action,
   },
 };
