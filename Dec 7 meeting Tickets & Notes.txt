@@ -1,0 +1,8 @@
+Remove Live player count (frontend)
+Remove bottom of lobby page info sections (frontend)
+Fix Pick random feature in search page (backend)
+Edit "Transactions" tab (profile page)
+Remove row of counters (profile page)
+Give Favorite game its own section (or delete feature)
+Profile picture selction flicker error (frontend)
+Connect frontend & backend and then everyone experience the site. 
