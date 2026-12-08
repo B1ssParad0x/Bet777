@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bet777 | Create account</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <div class="auth">
+    <form class="box" id="f">
+      <a class="logo" href="index.html" style="margin:0"></a>
+      <h1>Create account</h1>
+      <p class="sub">Sign up to get 1,000 free play coins.</p>
+
+      <div class="field">
+        <label for="u">Username</label>
+        <input id="u" type="text" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="p">Password</label>
+        <input id="p" type="password" autocomplete="current-password" required>
+      </div>
+      <div class="field">
+        <label for="p2">Confirm password</label>
+        <input id="p2" type="password" autocomplete="new-password" required>
+      </div>
+      <label class="check"><input type="checkbox" id="ok" required> I am 18 or older and understand Bet777 uses play money only.</label>
+
+      <div class="err" id="e" role="alert"></div>
+      <button class="btn big" type="submit">Sign up</button>
+      <p class="alt">Already have an account? <a href="login.html">Sign in</a></p>
+    </form>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    document.querySelector('.logo').innerHTML = LOGO;
+
+    f.onsubmit = ev => {
+      ev.preventDefault();
+      const u = document.getElementById('u').value.trim(), p = document.getElementById('p').value, err = (p !== document.getElementById('p2').value ? 'Passwords do not match.' : Auth.register(u, p));
+      if (err) {
+        e.textContent = err;
+        Snd.lose();
+        return
+      }
+      Snd.win();
+      location.href = new URLSearchParams(location.search).get('next') || 'index.html'
+    };
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bet777 | Sign in</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <div class="auth">
+    <form class="box" id="f">
+      <a class="logo" href="index.html" style="margin:0"></a>
+      <h1>Sign in</h1>
+      <p class="sub">Welcome back. Enter your details to keep playing.</p>
+
+      <div class="field">
+        <label for="u">Username</label>
+        <input id="u" type="text" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="p">Password</label>
+        <input id="p" type="password" autocomplete="current-password" required>
+      </div>
+
+      <div class="err" id="e" role="alert"></div>
+      <button class="btn big" type="submit">Sign in</button>
+      <p class="alt">New to Bet777? <a href="register.html">Create an account</a></p>
+    </form>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    document.querySelector('.logo').innerHTML = LOGO;
+
+    f.onsubmit = ev => {
+      ev.preventDefault();
+      const u = document.getElementById('u').value.trim(), p = document.getElementById('p').value, err = Auth.login(u, p);
+      if (err) {
+        e.textContent = err;
+        Snd.lose();
+        return
+      }
+      Snd.win();
+      location.href = new URLSearchParams(location.search).get('next') || 'index.html'
+    };
+  </script>
+</body>
+
+</html>
