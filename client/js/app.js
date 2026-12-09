@@ -43,8 +43,6 @@ const GAMES = [
   ['fruit-party', 'Fruit Party', '🍉', 'slots', ['#a3e635', '#15803d']],
 ].map(a => ({ id: a[0], name: a[1], icon: a[2], cat: a[3], col: a[4] }));
 
-const playing = id => 60 + [...id].reduce((a, c) => a + c.charCodeAt(0), 0) * 7 % 420;
-
 async function api(path, { method = 'GET', body } = {}) {
   const headers = { 'Content-Type': 'application/json' };
   const token = DB.get('token', null);
@@ -262,7 +260,7 @@ function shell(active) {
 
 function gameCard(g) {
   const fav = DB.get('favs', []).includes(g.id);
-  return `<a class="card" href="game.html?g=${g.id}"><div class="art" style="background:${g.col[1]}"><span>${g.icon}</span><b>${g.name}</b></div><div class="pl"><i></i>${playing(g.id)} Playing</div><button class="fav ${fav ? 'on' : ''}" data-fav="${g.id}" aria-label="Favorite">♥</button></a>`;
+  return `<a class="card" href="game.html?g=${g.id}"><div class="art" style="background:${g.col[1]}"><span>${g.icon}</span><b>${g.name}</b></div><button class="fav ${fav ? 'on' : ''}" data-fav="${g.id}" aria-label="Favorite">♥</button></a>`;
 }
 
 document.addEventListener('click', e => {

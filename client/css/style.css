@@ -335,22 +335,6 @@ main {
   text-shadow: 0 2px 8px #0008;
 }
 
-.pl {
-  margin-top: 10px;
-  color: var(--mute);
-  font-size: .95rem;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.pl i {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--g2);
-}
-
 .fav {
   position: absolute;
   top: 10px;
@@ -370,35 +354,6 @@ main {
 
 .fav.on {
   color: var(--red);
-}
-
-/* Footer */
-footer {
-  margin-top: 60px;
-  padding-top: 34px;
-  border-top: 1px solid var(--line);
-}
-
-footer .cols {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 26px;
-  margin-top: 30px;
-}
-
-footer h4 {
-  color: var(--mute);
-  font-weight: 500;
-  margin-bottom: 16px;
-}
-
-footer a {
-  display: block;
-  padding: 8px 0;
-}
-
-footer a:hover {
-  color: var(--g1);
 }
 
 /* Modals (search and settings) */
