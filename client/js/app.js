@@ -174,6 +174,7 @@ const Wallet = {
       type: t.type,
       desc: t.note || t.type,
       amount: t.amount,
+      balanceAfter: t.balanceAfter,
       at: new Date(t.createdAt).getTime(),
     }));
   },
@@ -185,6 +186,7 @@ const Bets = {
     if (data.error) return [];
     return (data.bets || []).map(b => ({
       game: b.game,
+      gameId: b.gameId,
       amount: b.amount,
       multiplier: b.multiplier || 0,
       payout: b.payout || 0,
@@ -325,7 +327,14 @@ function buildModals() {
     document.querySelectorAll('#stabs button').forEach(x => x.classList.toggle('on', x === b));
     draw();
   };
-  document.getElementById('rand').onclick = () => location.href = 'game.html?g=' + GAMES[Math.random() * GAMES.length | 0].id;
+  document.getElementById('rand').onclick = async () => {
+    const button = document.getElementById('rand');
+    button.disabled = true;
+    const data = await api('/api/games/random');
+    button.disabled = false;
+    if (data.error || !data.game) return;
+    location.href = 'game.html?g=' + encodeURIComponent(data.game.gameId);
+  };
   window.openSearch = () => {
     openModal('search');
     draw();

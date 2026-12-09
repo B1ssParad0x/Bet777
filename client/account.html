@@ -28,8 +28,10 @@
       </div>
     </div>
 
-    <!-- Stats -->
-    <div class="stats" id="stats"></div>
+    <section class="panel fav-game" id="favorite-game">
+      <h2>Favorite game</h2>
+      <p id="fav-line">Play a few rounds and your most-played game will show up here.</p>
+    </section>
 
     <!-- Bet history, transactions and wallet -->
     <div class="panel" id="rewards">
@@ -55,19 +57,39 @@
     const d = t => new Date(t).toLocaleString();
     const pane_ = document.getElementById('pane');
 
+    function paintAvatar(avatar) {
+      const chosen = avatar || '🦁';
+      av.textContent = chosen;
+      if (!avs.dataset.ready) {
+        avs.innerHTML = AVS.map(a => `<button type="button" class="${a === chosen ? 'on' : ''}" data-a="${a}">${a}</button>`).join('');
+        avs.dataset.ready = '1';
+      } else {
+        avs.querySelectorAll('button').forEach(button => button.classList.toggle('on', button.dataset.a === chosen));
+      }
+      const nav = document.querySelector('#topbar .av');
+      if (nav) nav.textContent = chosen;
+    }
+
     async function head() {
       const u = Auth.user();
-      av.textContent = u.avatar || '🦁';
+      paintAvatar(u.avatar);
       document.getElementById('name').textContent = u.username;
       since.textContent = 'Member since ' + new Date(u.createdAt).toLocaleDateString();
       b2.textContent = fmt(u.balance);
-      avs.innerHTML = AVS.map(a => `<button class="${a === u.avatar ? 'on' : ''}" data-a="${a}">${a}</button>`).join('');
       const bets = await Bets.list();
-      const w = bets.filter(b => b.won).length;
-      const cnt = {};
-      bets.forEach(b => cnt[b.game] = (cnt[b.game] || 0) + 1);
-      const fav = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
-      stats.innerHTML = [['Total bets', bets.length], ['Wins', w], ['Losses', bets.length - w], ['Win rate', bets.length ? Math.round(w / bets.length * 100) + '%' : '-'], ['Favorite game', fav ? fav[0] : '-'], ['Net profit', '$' + fmt(bets.reduce((s, b) => s + b.payout - b.amount, 0))]].map(s => `<div class="stat"><small>${s[0]}</small><div>${s[1]}</div></div>`).join('');
+      const counts = {};
+      bets.forEach(b => { counts[b.game] = counts[b.game] || { name: b.game, id: b.gameId, plays: 0 }; counts[b.game].plays += 1; });
+      const fav = Object.values(counts).sort((a, b) => b.plays - a.plays)[0];
+      const line = document.getElementById('fav-line');
+      if (!fav) {
+        line.textContent = 'Play a few rounds and your most-played game will show up here.';
+      } else {
+        const known = GAMES.find(g => g.name === fav.name || g.id === fav.id);
+        const href = known ? `game.html?g=${encodeURIComponent(known.id)}` : '';
+        line.innerHTML = href
+          ? `<a href="${href}">${fav.name}</a> · ${fav.plays} play${fav.plays === 1 ? '' : 's'}`
+          : `${fav.name} · ${fav.plays} play${fav.plays === 1 ? '' : 's'}`;
+      }
     }
 
     async function pane() {
@@ -77,8 +99,9 @@
       }
 
       if (tab === 'tx') {
-        const l = await Wallet.transactions();
-        pane_.innerHTML = l.length ? `<table><tr><th>Type</th><th>Description</th><th>Time</th><th>Amount</th></tr>${l.map(t => `<tr><td>${t.type}</td><td>${t.desc}</td><td>${d(t.at)}</td><td class="${t.amount > 0 ? 'win' : 'loss'}">${t.amount > 0 ? '+' : '-'}$${fmt(Math.abs(t.amount))}</td></tr>`).join('')}</table>` : '<p class="empty">No deposits or withdrawals yet.</p>';
+        const labels = { deposit: 'Deposit', withdraw: 'Withdrawal', claim: 'Daily claim' };
+        const l = (await Wallet.transactions()).filter(t => labels[t.type]);
+        pane_.innerHTML = l.length ? `<table><tr><th>Type</th><th>Note</th><th>Time</th><th>Amount</th><th>Balance</th></tr>${l.map(t => `<tr><td>${labels[t.type]}</td><td>${t.desc}</td><td>${d(t.at)}</td><td class="${t.amount > 0 ? 'win' : 'loss'}">${t.amount > 0 ? '+' : '-'}$${fmt(Math.abs(t.amount))}</td><td>$${fmt(t.balanceAfter)}</td></tr>`).join('')}</table>` : '<p class="empty">No deposits, withdrawals, or daily claims yet. Bets stay on the Bet history tab.</p>';
       }
 
       if (tab === 'wallet') {
@@ -119,10 +142,12 @@
 
     avs.onclick = async e => {
       const b = e.target.closest('button');
-      if (!b) return;
-      const r = await Auth.saveProfile({ avatar: b.dataset.a });
-      if (r.error) return;
-      location.reload();
+      if (!b || b.classList.contains('on')) return;
+      const previous = Auth.user().avatar || '🦁';
+      const next = b.dataset.a;
+      paintAvatar(next);
+      const r = await Auth.saveProfile({ avatar: next });
+      if (r.error) paintAvatar(previous);
     };
 
     document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x.dataset.t === tab));

@@ -26,6 +26,21 @@ router.get('/', async (req, res, next) => {
   }
 });
 
+router.get('/random', async (req, res, next) => {
+  try {
+    const filter = { enabled: true };
+    if (req.query.type) filter.type = req.query.type;
+    const [game] = await Game.aggregate([
+      { $match: filter },
+      { $sample: { size: 1 } },
+    ]);
+    if (!game) return res.status(404).json({ error: 'No games available' });
+    res.json({ game });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // Session routes must be registered before /:gameId
 router.post('/sessions/:sessionId/action', requireAuth, async (req, res, next) => {
   try {

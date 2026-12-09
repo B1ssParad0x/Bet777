@@ -381,7 +381,12 @@ const games = {
   if (!Auth.user()) return;
   shell('');
 
-  const G = window.G = GAMES.find(g => g.id === new URLSearchParams(location.search).get('g')) || GAMES[0];
+  const requestedId = new URLSearchParams(location.search).get('g');
+  const G = window.G = GAMES.find(g => g.id === requestedId) || {
+    id: requestedId || GAMES[0].id,
+    name: requestedId || GAMES[0].name,
+    icon: '🎰',
+  };
   document.title = 'Bet777 | ' + G.name;
   $('gt').textContent = G.name;
   remember(G.id);

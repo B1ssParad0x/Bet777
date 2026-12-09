@@ -563,6 +563,19 @@ select:focus {
   font-size: 2.6rem;
 }
 
+.fav-game {
+  margin-top: 20px;
+}
+
+.fav-game h2 {
+  font-size: 1.15rem;
+}
+
+.fav-game a {
+  color: var(--g1);
+  font-weight: 700;
+}
+
 .avs {
   display: flex;
   gap: 8px;
