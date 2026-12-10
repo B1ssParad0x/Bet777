@@ -7,10 +7,10 @@
  */
 
 const express = require('express');
-const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const { requireAuth, signToken } = require('../middleware/auth');
 const { createSeedMaterial, randomClientSeed } = require('../fairness/rng');
+const { hashAndEncryptPassword, verifyPassword } = require('../utils/passwordCrypto');
 
 const router = express.Router();
 
@@ -31,7 +31,7 @@ router.post('/register', async (req, res, next) => {
       return res.status(409).json({ error: 'Username already taken' });
     }
 
-    const passwordHash = await bcrypt.hash(password, 10);
+    const passwordHash = await hashAndEncryptPassword(password);
     const starting = Number(process.env.STARTING_BALANCE || 10000);
     const seeds = createSeedMaterial();
 
@@ -62,9 +62,13 @@ router.post('/login', async (req, res, next) => {
       return res.status(401).json({ error: 'Invalid username or password' });
     }
 
-    const ok = await bcrypt.compare(password, user.passwordHash);
+    const { ok, needsUpgrade, upgraded } = await verifyPassword(password, user.passwordHash);
     if (!ok) {
       return res.status(401).json({ error: 'Invalid username or password' });
+    }
+    if (needsUpgrade && upgraded) {
+      user.passwordHash = upgraded;
+      await user.save();
     }
 
     const token = signToken(user._id.toString());

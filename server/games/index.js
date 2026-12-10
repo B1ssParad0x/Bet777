@@ -22,7 +22,6 @@ const engines = {
   crash,
   'road-hopper': crossyRoad,
   'crossy-road': crossyRoad,
-  'angry-birds': crossyRoad,
   'case-opening': cases,
   packdraw: packs,
   'lucky-777': {

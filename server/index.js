@@ -29,7 +29,22 @@ app.use(
 app.use(express.json());
 app.use(morgan('dev'));
 app.use('/assets', express.static(path.join(__dirname, '..', 'assets')));
-app.use(express.static(path.join(__dirname, '..', 'client')));
+app.use(
+  express.static(path.join(__dirname, '..', 'client'), {
+    setHeaders(res, filePath) {
+      if (filePath.endsWith('.html')) {
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+      }
+    },
+  })
+);
+
+app.use('/api', (req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+  next();
+});
 
 app.get('/api/health', (req, res) => {
   res.json({ ok: true, service: 'bet777-server' });

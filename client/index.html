@@ -7,7 +7,7 @@
   <title>Bet777 | Lobby</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=6">
 </head>
 
 <body>
@@ -19,14 +19,14 @@
 
   </main>
 
-  <script src="js/app.js"></script>
+  <script src="js/app.js?v=6"></script>
   <script>
     const h = (location.hash || '#').slice(1), names = { favorites: 'Favorites', recent: 'Recently Played', originals: 'Originals', slots: 'Slots', exclusive: 'Exclusive' };
     (async () => {
     await Auth.refresh();
     shell(h || 'home');
 
-    const v = document.getElementById('view'), row = (t, ic, list) => `<div class="sec-h">${ic} ${t}<div class="sp"></div><button data-s="-1">‹</button><button data-s="1">›</button></div><div class="row">${list.map(gameCard).join('')}</div>`;
+    const v = document.getElementById('view'), row = (t, ic, list) => `<div class="sec-h">${ic ? ic + ' ' : ''}${t}<div class="sp"></div><button data-s="-1">‹</button><button data-s="1">›</button></div><div class="row">${list.map(gameCard).join('')}</div>`;
 
     function render() {
       const k = (location.hash || '#').slice(1);
@@ -41,7 +41,7 @@
 
       // Default lobby view: banner, search box and scrolling rows
       v.innerHTML = `<div class="banner"><h1>CASINO</h1><p>${GAMES.length}+ games, built in-house</p><a class="btn" href="#originals">Play Casino</a><div class="deco">🎲</div></div>
- <button class="searchbox" onclick="openSearch()">🔍 Search ${GAMES.length} games</button>` + row('Originals', '♛', GAMES.filter(g => g.cat === 'originals')) + row('Exclusive', '★', GAMES.filter(g => g.cat === 'exclusive')) + row('Slots', '7', GAMES.filter(g => g.cat === 'slots'));
+ <button class="searchbox" onclick="openSearch()">🔍 Search ${GAMES.length} games</button>` + row('Originals', '♛', GAMES.filter(g => g.cat === 'originals')) + row('Exclusive', '★', GAMES.filter(g => g.cat === 'exclusive')) + row('Slots', '', GAMES.filter(g => g.cat === 'slots'));
       v.querySelectorAll('[data-s]').forEach(b => b.onclick = () => b.closest('.sec-h').nextElementSibling.scrollBy(+b.dataset.s * 600, 0))
     }
 

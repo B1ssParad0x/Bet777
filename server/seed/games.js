@@ -145,15 +145,6 @@ const GAMES = [
     thumbnail: '/assets/Crossy_Road/chicken.svg',
   },
   {
-    gameId: 'angry-birds',
-    name: 'Angry Birds',
-    type: 'table',
-    description: 'Hop forward and cash out before you get hit.',
-    minBet: 1,
-    maxBet: 5000,
-    thumbnail: '/assets/Crossy_Road/golden_egg.svg',
-  },
-  {
     gameId: 'gates-of-olympus',
     name: 'Gates of Olympus',
     type: 'slot',
@@ -192,6 +183,7 @@ const GAMES = [
 ];
 
 async function seedGames() {
+  await Game.deleteMany({ gameId: { $nin: GAMES.map(g => g.gameId) } });
   for (const game of GAMES) {
     await Game.findOneAndUpdate({ gameId: game.gameId }, game, {
       upsert: true,

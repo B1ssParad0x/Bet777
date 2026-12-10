@@ -9,6 +9,14 @@ for (const key of Object.keys(localStorage)) {
     localStorage.removeItem(key);
   }
 }
+for (const k of ['b7_favs', 'b7_recent']) {
+  try {
+    const arr = JSON.parse(localStorage.getItem(k));
+    if (Array.isArray(arr) && arr.includes('angry-birds')) {
+      localStorage.setItem(k, JSON.stringify(arr.filter(x => x !== 'angry-birds')));
+    }
+  } catch { /* ignore */ }
+}
 
 const DB = {
   get(k, d) {
@@ -34,7 +42,6 @@ const GAMES = [
   ['crossy-road', 'Crossy Road', '🐔', 'exclusive', ['#4ade80', '#166534']],
   ['dice', 'Dice', '🎲', 'originals', ['#34d399', '#064e3b']],
   ['roulette', 'Roulette', '🎡', 'originals', ['#fbbf24', '#92400e']],
-  ['angry-birds', 'Angry Birds', '🐦', 'exclusive', ['#f87171', '#7f1d1d']],
   ['case-opening', 'Case Opening', '📦', 'exclusive', ['#38bdf8', '#1e3a8a']],
   ['packdraw', 'Packdraw', '🎴', 'exclusive', ['#c084fc', '#581c87']],
   ['gates-of-olympus', 'Gates of Olympus', '⚡', 'slots', ['#facc15', '#1e3a8a']],
@@ -53,6 +60,7 @@ async function api(path, { method = 'GET', body } = {}) {
     res = await fetch(path, {
       method,
       headers,
+      cache: 'no-store',
       body: body == null ? undefined : JSON.stringify(body),
     });
   } catch {
@@ -78,8 +86,13 @@ function showBalance(n) {
     u.balance = n;
     DB.set('me', u);
   }
+  const current = Auth.user();
+  if (!current) return;
+  const formatted = fmt(current.balance);
   const b = document.getElementById('bal');
-  if (b && Auth.user()) b.textContent = fmt(Auth.user().balance);
+  if (b) b.textContent = formatted;
+  const b2 = document.getElementById('b2');
+  if (b2) b2.textContent = formatted;
 }
 
 const Auth = {
@@ -196,19 +209,69 @@ const Bets = {
   },
 };
 
+const SFX = {
+  chip: ['/assets/SoundVFX/Chip (1).mp3', '/assets/SoundVFX/Chip (2).mp3', '/assets/SoundVFX/Chip (3).mp3', '/assets/SoundVFX/Chip (4).mp3'],
+  bet: ['/assets/SoundVFX/PokerChips.wav', '/assets/SoundVFX/Chip (1).mp3'],
+  card: ['/assets/SoundVFX/CardPlaced.mp3', '/assets/SoundVFX/card_vfx(1).mp3', '/assets/SoundVFX/card_vfx(2).mp3', '/assets/SoundVFX/card_vfx(3).mp3'],
+  shuffle: ['/assets/SoundVFX/CardShuffle(2).mp3'],
+  dice: ['/assets/SoundVFX/Dice (1).mp3', '/assets/SoundVFX/Dice (2).mp3'],
+  boom: ['/assets/SoundVFX/Explosion(mines).mp3'],
+  bonus: ['/assets/SoundVFX/Bonus(1).mp3', '/assets/SoundVFX/Bonus(2).mp3'],
+  coins: ['/assets/SoundVFX/slot-machine-win-coins-sound-mp3.mp3'],
+  flip: ['/assets/SoundVFX/card_vfx(4).mp3', '/assets/SoundVFX/card_vfx(5).mp3'],
+};
+
 const Snd = {
   ctx: null,
+  cache: {},
+
+  cfg() {
+    return DB.get('settings', { vol: 0.7, sound: true, anim: true });
+  },
+
+  anim() {
+    return this.cfg().anim !== false;
+  },
+
+  unlock() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = this.ctx || new AC();
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+    } catch { /* ignore */ }
+  },
+
+  fx(kind, gain = 1) {
+    const s = this.cfg();
+    if (!s.sound) return;
+    const list = SFX[kind];
+    if (!list || !list.length) return;
+    const src = list[(Math.random() * list.length) | 0];
+    try {
+      let base = this.cache[src];
+      if (!base) {
+        base = new Audio(encodeURI(src));
+        base.preload = 'auto';
+        this.cache[src] = base;
+      }
+      const clip = base.cloneNode();
+      clip.volume = Math.max(0, Math.min(1, (s.vol ?? 0.7) * gain));
+      clip.play().catch(() => {});
+    } catch { /* ignore */ }
+  },
 
   play(f = 440, d = 0.09, type = 'sine') {
-    const s = DB.get('settings', { vol: 0.5, sound: true });
+    const s = this.cfg();
     if (!s.sound) return;
     try {
-      this.ctx = this.ctx || new AudioContext();
+      this.unlock();
+      if (!this.ctx) return;
       const o = this.ctx.createOscillator();
       const g = this.ctx.createGain();
       o.type = type;
       o.frequency.value = f;
-      g.gain.value = 0.15 * s.vol;
+      g.gain.value = 0.16 * (s.vol ?? 0.7);
       o.connect(g);
       g.connect(this.ctx.destination);
       o.start();
@@ -217,14 +280,32 @@ const Snd = {
     } catch { /* autoplay or missing audio device */ }
   },
 
-  win() {
-    [523, 659, 784].forEach((f, i) => setTimeout(() => this.play(f, 0.15), i * 90));
+  click() {
+    this.fx('chip', 0.45);
+  },
+
+  bet() {
+    this.fx('bet', 0.75);
+  },
+
+  win(big = false) {
+    this.fx(big ? 'coins' : 'bonus', 0.9);
+    [523, 659, 784].forEach((f, i) => setTimeout(() => this.play(f, 0.14), i * 80));
   },
 
   lose() {
-    this.play(180, 0.3, 'sawtooth');
+    this.play(190, 0.24, 'sawtooth');
   },
 };
+
+['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => Snd.unlock(), { passive: true }));
+
+addEventListener('click', e => {
+  const interactive = e.target.closest('button, a.card, a.btn, #sidebar a, .tabs button');
+  if (!interactive || interactive.disabled) return;
+  if (interactive.id === 'go' || interactive.id === 'cash') return;
+  Snd.click();
+});
 
 const LOGO = `<svg viewBox="0 0 40 40"><path d="M20 3 35 11v18L20 37 5 29V11z" fill="#8b5cf6"/><text x="20" y="26" font-size="16" font-weight="900" text-anchor="middle" fill="#fff" font-family="Outfit">7</text></svg>BET777`;
 
@@ -244,13 +325,12 @@ const NAV = [
 function shell(active) {
   const u = Auth.user();
 
-  document.getElementById('topbar').innerHTML = `<button class="icon" id="burger" aria-label="Menu">☰</button><span class="pill"><b>Casino</b></span><a class="logo" href="index.html">${LOGO}</a><div class="sp"></div>` +
+  document.getElementById('topbar').innerHTML = `<span class="pill"><b>Casino</b></span><a class="logo" href="index.html">${LOGO}</a><div class="sp"></div>` +
     (u ? `<div class="bal">$<span id="bal">${fmt(u.balance)}</span></div><a class="av" href="account.html" title="Account">${u.avatar || '🦁'}</a>` : `<a class="btn ghost" href="login.html">Sign in</a><a class="btn" href="register.html">Sign up</a>`) +
     `<button class="icon" id="gear" aria-label="Settings">⚙</button>`;
 
   document.getElementById('sidebar').innerHTML = NAV.map(n => n ? `<a href="${n[2]}" class="${n[3] === active ? 'on' : ''}" ${n[2] === '#search' ? 'data-search' : ''}><span>${n[0]}</span>${n[1]}</a>` : '<hr>').join('');
 
-  document.getElementById('burger').onclick = () => document.getElementById('sidebar').classList.toggle('open');
   document.getElementById('gear').onclick = () => openModal('settings');
   document.querySelector('[data-search]').onclick = e => {
     e.preventDefault();
@@ -341,3 +421,28 @@ function buildModals() {
     document.getElementById('q').focus();
   };
 }
+
+/* Keep wallet balance & header synced across browser Back/Forward (BFCache) and tabs */
+async function syncWalletUI() {
+  showBalance();
+  if (!DB.get('token', null)) return;
+  const u = await Auth.refresh();
+  if (u && document.getElementById('topbar') && !document.getElementById('bal')) {
+    shell('');
+  }
+}
+
+addEventListener('pageshow', ev => {
+  if (ev.persisted || performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+    syncWalletUI();
+  } else {
+    showBalance();
+  }
+});
+addEventListener('popstate', () => syncWalletUI());
+addEventListener('storage', ev => {
+  if (!ev.key || ev.key === 'b7_me' || ev.key === 'b7_token') showBalance();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') syncWalletUI();
+});

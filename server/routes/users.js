@@ -7,6 +7,9 @@
 const express = require('express');
 const User = require('../models/User');
 const Bet = require('../models/Bet');
+const GameSession = require('../models/GameSession');
+const Transaction = require('../models/Transaction');
+const SeedArchive = require('../models/SeedArchive');
 const { requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
@@ -66,6 +69,21 @@ router.get('/me/stats', requireAuth, async (req, res, next) => {
         byGame: Object.values(byGame),
       },
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete('/me', requireAuth, async (req, res, next) => {
+  try {
+    await Promise.all([
+      Bet.deleteMany({ userId: req.userId }),
+      GameSession.deleteMany({ userId: req.userId }),
+      Transaction.deleteMany({ userId: req.userId }),
+      SeedArchive.deleteMany({ userId: req.userId }),
+      User.deleteOne({ _id: req.userId }),
+    ]);
+    res.json({ ok: true });
   } catch (err) {
     next(err);
   }

@@ -8,17 +8,19 @@ const THEME_FOR = {
 };
 
 const THEMES = {
-  'lucky-777': ['cherry', 'lemon', 'bell', 'bar', 'seven', 'king', 'ace', 'scatter'],
-  'fruit-frenzy': ['cherry', 'lemon', 'orange', 'grape', 'watermelon', 'pineapple', 'wild', 'scatter'],
-  'candy-cluster': ['gumdrop', 'heart', 'star', 'wrapped', 'lollipop', 'wild', 'scatter'],
-  'dessert-drop': ['cookie', 'cake', 'sundae', 'pretzel', 'donut', 'wild', 'scatter'],
-  'thunder-summit': ['gem_blue', 'gem_amber', 'gem_violet', 'helm', 'laurel', 'wild', 'scatter'],
+  'lucky-777': ['clover', 'horseshoe', 'bell', 'bar', 'seven', 'king', 'ace', 'scatter'],
+  'fruit-frenzy': ['cherry', 'lemon', 'peach', 'blueberry', 'watermelon', 'pineapple', 'kiwi', 'scatter'],
+  'candy-cluster': ['gumdrop', 'gummy_heart', 'gummy_star', 'wrapped_candy', 'candy_cane', 'jelly_cube', 'scatter'],
+  'dessert-drop': ['cookie', 'cake', 'sundae', 'pretzel', 'donut', 'cupcake', 'scatter'],
+  'thunder-summit': ['gem_blue', 'gem_amber', 'gem_violet', 'helm', 'laurel', 'bolt', 'scatter'],
 };
 
+//This is kinda lowkey hacky but hey, it works.
+
 function payTable(symbol) {
-  if (symbol === 'seven' || symbol === 'wild') return 25;
+  if (symbol === 'seven' || symbol === 'bolt') return 25;
   if (symbol === 'scatter') return 10;
-  if (['king', 'ace', 'pineapple', 'helm'].includes(symbol)) return 8;
+  if (['king', 'ace', 'pineapple', 'helm', 'cake', 'gummy_star'].includes(symbol)) return 8;
   return 3;
 }
 
@@ -50,11 +52,15 @@ function evaluate(grid, amount) {
 
   // Scatter anywhere
   const flat = grid.flat();
-  const scatters = flat.filter((s) => s === 'scatter').length;
-  if (scatters >= 3) {
-    const m = scatters * 2;
+  const spinCount = flat.filter((s) => s === 'scatter').length;
+  if (spinCount >= 3) {
+    const m = spinCount * 2;
     multiplier += m;
-    wins.push({ line: 'scatter', count: scatters, multiplier: m });
+    wins.push({ line: 'scatter', count: spinCount, multiplier: m });
+  } else if (mid[0] === mid[1] && mid[0] !== mid[2]) {
+    // Two matching leading symbols return half the stake
+    multiplier += 0.5;
+    wins.push({ line: 'pair', symbol: mid[0], count: 2, multiplier: 0.5 });
   }
 
   return {
@@ -74,7 +80,7 @@ function start(amount, options = {}, gameId = 'lucky-777') {
   return {
     status: 'completed',
     secret: {},
-    state: { grid, wins, theme: gameId },
+    state: { grid, wins, theme },
     multiplier,
     payout,
     won: payout > 0,
